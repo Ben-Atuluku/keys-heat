@@ -44,8 +44,8 @@ function city(){fill('park',10);fill('bank',6,['downtown']);fill('eatery',20,['d
   else if(zn==='beach'){treeChance=.2;palmChance=.55;extra=.85}
   else if(zn==='dock'){treeChance=.15;palmChance=.3;extra=.95}
   k<treeChance?tree(a,b):k<palmChance?palm(a,b):bush(a,b);if(k>extra)bush(a+1.6,b+.8)}
- for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2));for(let i=3;i<l.length;i+=7){const[x,z]=l[i];if(Roads.near(x,z,1)||!free(x,z,.5))continue;[lamp,bench,hydrant,flowers][(i/7|0)%4](x,z)}}}
+ for(const e of Roads.edges.filter(e=>e.b!='B'&&!e.dirt))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2));for(let i=3;i<l.length;i+=7){const[x,z]=l[i];if(Roads.near(x,z,1)||!free(x,z,.5))continue;[lamp,bench,hydrant,flowers][(i/7|0)%4](x,z)}}}
 // breakable props along the sidewalks and in open lots
 function streetProps(){
- for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2.6));for(let i=6;i<l.length;i+=9){const x=l[i][0]+R(-.6,.6),z=l[i][1]+R(-.6,.6);if(Roads.near(x,z,1)||!free(x,z,1.4))continue;const k=Math.random();k<.3?crate(x,z):k<.55?bin(x,z):k<.8?mailbox(x,z):barrel(x,z)}}
+ for(const e of Roads.edges.filter(e=>e.b!='B'&&!e.dirt))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2.6));for(let i=6;i<l.length;i+=9){const x=l[i][0]+R(-.6,.6),z=l[i][1]+R(-.6,.6);if(Roads.near(x,z,1)||!free(x,z,1.4))continue;const k=Math.random();k<.3?crate(x,z):k<.55?bin(x,z):k<.8?mailbox(x,z):barrel(x,z)}}
  for(let i=0,n=0;i<1600&&n<120;i++){const x=R(-346,346),z=R(-246,246);if(Roads.near(x,z,2)||!free(x,z,2))continue;if(Math.random()<.5){crate(x,z);if(free(x+1.7,z+.3,1.2))crate(x+1.7,z+.3)}else barrel(x,z);n++}}
