@@ -73,6 +73,8 @@ for(const e of Roads.edges){const h=e.half,mid=Roads.trim(e.pts,e.a,e.b,1),walk=
  for(const s of[-1,1]){ribbon(walk,s>0?h:-h-2.5,s>0?h+2.5:-h,.3,0xd8d2c8);ribbon(mid,s*(h-.5)-.15,s*(h-.5)+.15,.29,0xf4ead2)}
  if(e.lanes.length>1){ribbon(mid,-1,1,.34,0x6fbf4a);for(const s of[-1,1]){ribbon(mid,s*4.4-.15,s*4.4+.15,.29,0xf4ead2,1);ribbon(mid,s*1.15-.15,s*1.15+.15,.29,0xf2c84b)}}else ribbon(mid,-.15,.15,.29,0xf2c84b,1)}
 for(const n in Roads.nodes){const[x,z,r]=Roads.nodes[n];if(r>1)add(disc,x,.19,z,r+.5,.1,r+.5,0x4a4458)}
+// roundabout center island: grass, fountain and a palm
+add(disc,-12,.21,2,5.6,.16,5.6,0x6fbf4a);add(disc,-12,.34,2,2.6,.1,2.6,0xd8d2c8);add(disc,-12,.4,2,2.1,.1,2.1,0x35c5d0);ball(-12,1.1,2,.7,0x9ff0f0);palm(-12,2);
 // stop sign where the side street enters the junction
 {const l=Roads.lanes.find(l=>l.edge.stop&&l.to==l.edge.a),p=l.pts[l.pts.length-1],t=Roads.dir(l.pts,l.pts.length-1),x=p[0]-t[1]*3.5,z=p[1]+t[0]*3.5;stopSign(x,z,Math.atan2(-t[0],-t[1]))}
 function sign(text,x,y,z,w,bg){const c=document.createElement('canvas');c.width=128;c.height=24;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,128,24);g.fillStyle='#fff';g.font='bold 16px monospace';g.textAlign='center';g.fillText(text,64,18);
@@ -174,9 +176,9 @@ function update(dt,time){
   for(const o of cars.concat(cops))if(o!=car&&dist(o,car)<3.6){if(Math.abs(car.v)>8&&cd<0){cd=1.5;crime(cops.includes(o)?1:.5,'Crash!');hp-=3}const d=dist(o,car)||1;move(car,(car.x-o.x)/d*.4,(car.z-o.z)/d*.4,1.6);car.v*=.7}
   me.x=car.x;me.z=car.z}
  else if(fwd||side){const dx=-Math.sin(yaw)*fwd+Math.cos(yaw)*side,dz=-Math.cos(yaw)*fwd-Math.sin(yaw)*side,l=Math.hypot(dx,dz),s=(keys.shift?14:8)*dt/l;move(me,dx*s,dz*s,.6);me.h=turn(me.h,Math.atan2(dx,dz),dt*14);me.walk=(me.walk||0)+dt*(keys.shift?16:10)}
- if(lock&&(!lock.ai||(!lock.turn&&lock.lane.from=='J'&&lock.k>4)))lock=null;
+ if(lock&&(!lock.ai||(!lock.turn&&['JN','JE','JS','JW'].includes(lock.lane.from)&&lock.k>4)))lock=null;
  for(const c of cars)if(c.ai&&c!=car){let stop=[me,...cars,...peds].some(o=>{if(o==c||o.down||(lock==c&&o.ai))return false;const dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz);return d<7&&d>.1&&(dx*Math.sin(c.h)+dz*Math.cos(c.h))/d>.85});
-  if(!stop&&!c.turn&&c.lane.to=='J'&&c.k>=c.pts.length-2&&lock!=c){if(c.lane.edge.stop)c.wait=(c.wait||0)+dt;if(lock||(c.lane.edge.stop&&c.wait<1))stop=true;else{lock=c;c.wait=0}}
+  if(!stop&&!c.turn&&['JN','JE','JS','JW'].includes(c.lane.to)&&c.k>=c.pts.length-2&&lock!=c){if(c.lane.edge.stop)c.wait=(c.wait||0)+dt;if(lock||(c.lane.edge.stop&&c.wait<1))stop=true;else{lock=c;c.wait=0}}
   c.v=stop?0:11;if(!stop)Roads.step(c,c.v*dt,rnd)}
  for(const p of peds){if(p.down>0){p.down-=dt;continue}
   if(car&&Math.abs(car.v)>6){const d=dist(p,car);if(d<2.6){p.down=8;cash+=10;crime(1,'Hit and run!');continue}if(d<8)move(p,(p.x-car.x)/d*9*dt,(p.z-car.z)/d*9*dt,.5)}
