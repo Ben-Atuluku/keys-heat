@@ -216,7 +216,7 @@ function update(dt,time){
 let shown;
 function pixels(g,rows,x,c){g.fillStyle=c;rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(v=='#')g.fillRect(x+i,j+1,1,1)}))}
 const STAR=['.....#.....','....###....','....###....','###########','.#########.','..#######..','..#######..','.####.####.','.##.....##.'];
-function drawStars(n){const g=$('stars').getContext('2d');g.clearRect(0,0,70,13);for(let i=0;i<5;i++){const x=i*14+1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]]){g.save();g.translate(a,b);pixels(g,STAR,x,'#1b1230');g.restore()}pixels(g,STAR,x,i<n?'#ffd23f':'#86d45f':'#8d8499')}}
+function drawStars(n){const g=$('stars').getContext('2d');g.clearRect(0,0,70,13);for(let i=0;i<5;i++){const x=i*14+1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]]){g.save();g.translate(a,b);pixels(g,STAR,x,'#1b1230');g.restore()}pixels(g,STAR,x,i<n?'#ffd23f':'#8d8499')}}
 // weapon icons on the HUD (24x15 pixels each): # dark, o skin, g/G gunmetal, w/W wood, k dark wood, r red
 const WICONS=[
 ['........................','........##.##.##........','.......#oo#oo#oo#.......','.......#ooooooo#........','.......#ooooooo#........','....##.#ooooooo#.##.....','...#oo##ooooooo##oo#....','...#oo##ooooooo##oo#....','...#ooooooooooooooo#....','...#ooo#########ooo#....','...#ooooooooooooooo#....','....#ooooooooooooo#.....','.....#############......','........................','........................'],
