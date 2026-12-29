@@ -9,8 +9,8 @@ const edges=[{a:'W',b:'JW',c:[[-128,-14],[-50,14]],...hw},{a:'JE',b:'E',c:[[16,-
 {a:'JN',b:'K',c:[[-25,-28],[-46,-52]],...hw},{a:'K',b:'T',c:[[-8,-108],[56,-106]],...hw},{a:'T',b:'E',c:[[140,-70],[230,-45]],...hw},
 {a:'JS',b:'L',c:[[-30,40],[-48,66]],...hw},{a:'L',b:'U',c:[[0,118],[56,112]],...hw},{a:'U',b:'E',c:[[160,80],[250,45]],...hw},
 {a:'K',b:'W',c:[[-96,-72],[-140,-36]],lanes:[2.1],half:4.2,stop:true},
-// roundabout ring at the old central junction
-{a:'JN',b:'JE',c:[[-4.3,16],[2,9.7]],...hw},{a:'JE',b:'JS',c:[[2,-5.7],[-4.3,-12]],...hw},{a:'JS',b:'JW',c:[[-19.7,-12],[-26,-5.7]],...hw},{a:'JW',b:'JN',c:[[-26,9.7],[-19.7,16]],...hw},
+// roundabout ring at the old central junction (one-way, clockwise: JN->JE->JS->JW->JN)
+{a:'JN',b:'JE',c:[[-4.3,16],[2,9.7]],...hw,oneway:1},{a:'JE',b:'JS',c:[[2,-5.7],[-4.3,-12]],...hw,oneway:1},{a:'JS',b:'JW',c:[[-19.7,-12],[-26,-5.7]],...hw,oneway:1},{a:'JW',b:'JN',c:[[-26,9.7],[-19.7,16]],...hw,oneway:1},
 // town grid: 3 streets east-west, 3 avenues north-south
 {a:'A1',b:'A2',c:[[-293.3,4],[-266.7,4]],...hw},{a:'A2',b:'W',c:[[-213.3,4],[-186.7,4]],...hw},
 {a:'B1',b:'B2',c:[[-293.3,-120],[-266.7,-120]],...hw},{a:'B2',b:'B3',c:[[-213.3,-120],[-186.7,-120]],...hw},
@@ -30,11 +30,11 @@ const far=(p,n,r)=>Math.hypot(p[0]-nodes[n][0],p[1]-nodes[n][1])>r;
 const trim=(p,a,b,x=0)=>p.filter(q=>far(q,a,nodes[a][2]+x)&&far(q,b,nodes[b][2]+x));
 const lanes=[];
 for(const e of edges){e.pts=bez(nodes[e.a],...e.c,nodes[e.b],80);
- for(const rev of[0,1]){const line=rev?[...e.pts].reverse():e.pts,from=rev?e.b:e.a,to=rev?e.a:e.b;e.lanes.forEach((o,i)=>lanes.push({edge:e,from,to,i,pts:trim(offset(line,o),from,to)}))}}
+ const revs=e.oneway?[0]:[0,1];for(const rev of revs){const line=rev?[...e.pts].reverse():e.pts,from=rev?e.b:e.a,to=rev?e.a:e.b;e.lanes.forEach((o,i)=>lanes.push({edge:e,from,to,i,pts:trim(offset(line,o),from,to)}))}}
 const options=l=>{let o=lanes.filter(m=>m.from==l.to&&m.edge!=l.edge);if(!o.length)o=lanes.filter(m=>m.from==l.to);return o.filter(m=>m.i==Math.min(l.i,m.edge.lanes.length-1))};
 function turn(l,m){const a=l.pts[l.pts.length-1],d=m.pts[0],s=dir(l.pts,l.pts.length-1),t=dir(m.pts,0),k=Math.hypot(d[0]-a[0],d[1]-a[1])*(l.edge==m.edge?.8:.4);
  return bez(a,[a[0]+s[0]*k,a[1]+s[1]*k],[d[0]-t[0]*k,d[1]-t[1]*k],d,16)}
-function hops(from,to){const q=[[from,0]],seen={};for(const[n,h]of q){if(n==to)return h;if(seen[n])continue;seen[n]=1;for(const e of edges){if(e.a==n)q.push([e.b,h+1]);if(e.b==n)q.push([e.a,h+1])}}return 99}
+function hops(from,to){const q=[[from,0]],seen={};for(const[n,h]of q){if(n==to)return h;if(seen[n])continue;seen[n]=1;for(const e of edges){if(e.a==n)q.push([e.b,h+1]);if(!e.oneway&&e.b==n)q.push([e.a,h+1])}}return 99}
 // police: take the next lane that leads to the target edge
 const toward=(l,e)=>{const o=options(l);return o.find(m=>m.edge==e)||o.sort((p,q)=>hops(p.to,e.a)-hops(q.to,e.a))[0]};
 function nearest(x,z){let best={d:1e9};for(const lane of lanes)lane.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z);if(d<best.d)best={d,lane,i}});return best}
