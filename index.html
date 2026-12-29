@@ -61,10 +61,10 @@ function add(g,x,y,z,sx,sy,sz,c,ry=0){const q=g.clone();q.scale(sx,sy,sz);q.rota
  for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<p.length/3;i++)C.push(k.r,k.g,k.b);q.dispose()}
 const box=(x,y,z,w,h,d,c,r)=>add(tb,x,y,z,w,h,d,c,r),ball=(x,y,z,r,c,sy=.8)=>add(tl,x,y,z,r,r*sy,r,c);
 const solids=[],solid=(x,z,w,d)=>solids.push([x-w/2,x+w/2,z-d/2,z+d/2]);
-const land=[[-180,180,-130,130],[178,322,-9,9]];
+const land=[[-360,360,-260,260],[318,502,-9,9]];
 coast();
-box(250,-.6,0,144,1.6,18,0xb9b4ae);for(let x=190;x<322;x+=18)box(x,-4,0,3,7,12,0x8d8990);
-for(const s of[-1,1])box(250,.9,s*8.6,144,.8,.6,0xd8d2c8);
+box(403,-.6,0,166,1.6,18,0xb9b4ae);for(let x=334;x<472;x+=18)box(x,-4,0,3,7,12,0x8d8990);
+for(const s of[-1,1])box(403,.9,s*8.6,166,.8,.6,0xd8d2c8);
 // road meshes from the graph
 function ribbon(p,a,b,y,c,dash){const A=Roads.offset(p,a),B=Roads.offset(p,b),k=new T.Color(c);for(let i=0;i<p.length-1;i++){if(dash&&i%4>1)continue;
  for(const q of[A[i],B[i],A[i+1],B[i],B[i+1],A[i+1]]){P.push(q[0],y,q[1]);N.push(0,1,0);C.push(k.r,k.g,k.b)}}}
@@ -80,7 +80,7 @@ function sign(text,x,y,z,w,bg){const c=document.createElement('canvas');c.width=
 const onLand=(x,z)=>land.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]);
 const free=(x,z,r)=>onLand(x,z)&&!solids.some(s=>x>s[0]-r&&x<s[1]+r&&z>s[2]-r&&z<s[3]+r);
 landmarks();
-for(let x=-172;x<180;x+=13){if(!Roads.near(x,-124,4))palm(x,-124);if((x>-28||x<-72)&&!Roads.near(x,124,4))palm(x,124)}
+for(let x=-352;x<352;x+=13){if(!Roads.near(x,-254,4))palm(x,-254);if((x>-28||x<-72)&&!Roads.near(x,254,4))palm(x,254)}
 for(const e of Roads.edges.filter(e=>e.b!='B')){const line=Roads.offset(Roads.trim(e.pts,e.a,e.b,6),-e.half-3.6);for(let i=0;i<line.length;i+=10){const[x,z]=line[i];box(x,4,z,.35,8,.35,0x5b4033);box(x,7.6,z,1.8,.25,.25,0x5b4033);solid(x,z,.5,.5);
  const q=line[i+10];if(q){const dx=q[0]-x,dz=q[1]-z;box(x+dx/2,7.7,z+dz/2,.08,.08,Math.hypot(dx,dz),0x22202a,Math.atan2(dx,dz))}}}
 city();streetProps();marina();flush();
@@ -110,7 +110,7 @@ let day=0,lightOff;function setTime(){U.day.value=day;hemi.color.set(day?0xd4e6f
 const ent=(m,x,z,o)=>{m.position.set(x,.2,z);return Object.assign({m,x,z,h:0,v:0,down:0},o)};
 const cars=[],peds=[],cops=[],types=Object.keys(VEHICLES).filter(k=>VEHICLES[k].traffic),cols=[0xd94a4a,0xf2c84b,0x2f7fd1,0xf4f1ea,0x8a3fbf,0x3fae8c];
 const rnd=l=>pick(Roads.options(l));
-for(let i=0;i<26;i++){const lane=Roads.lanes[(i*5)%Roads.lanes.length],k=Math.random()*lane.pts.length|0,p=lane.pts[k],t=pick(types);cars.push(ent(makeCar(t,pick(VEHICLES[t].paint)),p[0],p[1],{lane,pts:lane.pts,k,ai:true}))}
+for(let i=0;i<44;i++){const lane=Roads.lanes[(i*5)%Roads.lanes.length],k=Math.random()*lane.pts.length|0,p=lane.pts[k],t=pick(types);cars.push(ent(makeCar(t,pick(VEHICLES[t].paint)),p[0],p[1],{lane,pts:lane.pts,k,ai:true}))}
 for(const x of[11,17])cars.push(ent(makeCar('police'),x,-17,{}));
 cars.push(ent(makeCar('police'),5,-14,{h:1.57}),ent(makeCar('sport',0x2f7fd1),4,14,{h:1.57}));
 const walks=[];for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1])walks.push(Roads.offset(Roads.trim(e.pts,e.a,e.b,3),s*(e.half+1.3)));
@@ -130,7 +130,7 @@ function syncSprites(list,yaw){for(const o of list){const m=o.m;if(!m.spr)contin
  if(dir!==m.dir||frame!==m.frame){m.dir=dir;m.frame=frame;m.material.map.offset.set(dir/CharSprites.DIRS,1-(frame+1)/CharSprites.FRAMES)}
  if(rot!==m.rot){m.rot=rot;m.material.rotation=rot}
  m.position.y=down?.35:.2;m.sh.position.set(o.x,.32,o.z)}}
-for(let i=0;i<32;i++){const path=walks[i%walks.length],k=Math.random()*path.length|0;peds.push(ent(makePed(CharSprites.randomLook(i)),path[k][0],path[k][1],{path,i:k,way:1}))}
+for(let i=0;i<48;i++){const path=walks[i%walks.length],k=Math.random()*path.length|0;peds.push(ent(makePed(CharSprites.randomLook(i)),path[k][0],path[k][1],{path,i:k,way:1}))}
 const me=ent(makePed(CharSprites.HERO),2,-14,{});
 let car=null,cash=300,hp=100,heat=0,calm=0,busted=0,cd=0,yaw=.785,spd=0,zoom=1,low=false,siren=false,msgT=8;
 const say=s=>{$('msg').textContent=s;msgT=3};
@@ -223,7 +223,7 @@ const WICONS=[
 function drawWeaponIcon(n){const g=$('fist').getContext('2d'),M={'#':'#1b1230',o:'#e2a172',g:'#6a7280',G:'#3a3f4c',w:'#c98a4a',W:'#f0c890',k:'#4a3426',r:'#c9403f'};g.clearRect(0,0,24,15);
  WICONS[n].forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=M[row[x]];if(c){g.fillStyle=c;g.fillRect(x,y,1,1)}}})}
 drawWeaponIcon(0);setPedWeapon(me.m,0);
-const mg=$('map').getContext('2d'),MSC=.45,MX=-250,MZ=-200,MAPC=document.createElement('canvas');MAPC.width=Math.ceil(600*MSC);MAPC.height=Math.ceil(400*MSC);
+const mg=$('map').getContext('2d'),MSC=.45,MX=-380,MZ=-280,MAPC=document.createElement('canvas');MAPC.width=Math.ceil(900*MSC);MAPC.height=Math.ceil(560*MSC);
 // the map background (land, roads, blocks) is drawn once, then copied each frame
 {const g=MAPC.getContext('2d'),mx=x=>(x-MX)*MSC,mz=z=>(z-MZ)*MSC,r=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(mx(x)|0,mz(z)|0,Math.ceil(w*MSC),Math.ceil(d*MSC))};
  g.fillStyle='#1a9aa8';g.fillRect(0,0,MAPC.width,MAPC.height);for(const l of land)r(l[0],l[2],l[1]-l[0],l[3]-l[2],'#6fbf4a');
