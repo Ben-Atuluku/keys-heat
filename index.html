@@ -69,9 +69,9 @@ for(const s of[-1,1])box(403,.9,s*8.6,166,.8,.6,0xd8d2c8);
 function ribbon(p,a,b,y,c,dash){const A=Roads.offset(p,a),B=Roads.offset(p,b),k=new T.Color(c);for(let i=0;i<p.length-1;i++){if(dash&&i%4>1)continue;
  for(const q of[A[i],B[i],A[i+1],B[i],B[i+1],A[i+1]]){P.push(q[0],y,q[1]);N.push(0,1,0);C.push(k.r,k.g,k.b)}}}
 const disc=new T.CylinderGeometry(1,1,1,20).toNonIndexed();
-for(const e of Roads.edges){const h=e.half,mid=Roads.trim(e.pts,e.a,e.b,1),walk=Roads.trim(e.pts,e.a,e.b,3);ribbon(e.pts,-h,h,.24,0x4a4458);
- for(const s of[-1,1]){ribbon(walk,s>0?h:-h-2.5,s>0?h+2.5:-h,.3,0xd8d2c8);ribbon(mid,s*(h-.5)-.15,s*(h-.5)+.15,.29,0xf4ead2)}
- if(e.lanes.length>1){ribbon(mid,-1,1,.34,0x6fbf4a);for(const s of[-1,1]){ribbon(mid,s*4.4-.15,s*4.4+.15,.29,0xf4ead2,1);ribbon(mid,s*1.15-.15,s*1.15+.15,.29,0xf2c84b)}}else ribbon(mid,-.15,.15,.29,0xf2c84b,1)}
+for(const e of Roads.edges){const h=e.half,mid=Roads.trim(e.pts,e.a,e.b,1),walk=Roads.trim(e.pts,e.a,e.b,3),rc=e.dirt?0x8b6b4a:0x4a4458;ribbon(e.pts,-h,h,.24,rc);
+ if(!e.dirt)for(const s of[-1,1]){ribbon(walk,s>0?h:-h-2.5,s>0?h+2.5:-h,.3,0xd8d2c8);ribbon(mid,s*(h-.5)-.15,s*(h-.5)+.15,.29,0xf4ead2)}
+ if(!e.dirt){if(e.lanes.length>1){ribbon(mid,-1,1,.34,0x6fbf4a);for(const s of[-1,1]){ribbon(mid,s*4.4-.15,s*4.4+.15,.29,0xf4ead2,1);ribbon(mid,s*1.15-.15,s*1.15+.15,.29,0xf2c84b)}}else ribbon(mid,-.15,.15,.29,0xf2c84b,1)}}
 for(const n in Roads.nodes){const[x,z,r]=Roads.nodes[n];if(r>1)add(disc,x,.19,z,r+.5,.1,r+.5,0x4a4458)}
 // roundabout center island: grass, fountain and a palm
 add(disc,-12,.21,2,5.6,.16,5.6,0x6fbf4a);add(disc,-12,.34,2,2.6,.1,2.6,0xd8d2c8);add(disc,-12,.4,2,2.1,.1,2.1,0x35c5d0);ball(-12,1.1,2,.7,0x9ff0f0);palm(-12,2);
@@ -83,7 +83,7 @@ const onLand=(x,z)=>land.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]);
 const free=(x,z,r)=>onLand(x,z)&&!solids.some(s=>x>s[0]-r&&x<s[1]+r&&z>s[2]-r&&z<s[3]+r);
 landmarks();
 for(let x=-352;x<352;x+=13){if(!Roads.near(x,-254,4))palm(x,-254);if((x>-28||x<-72)&&!Roads.near(x,254,4))palm(x,254)}
-for(const e of Roads.edges.filter(e=>e.b!='B')){const line=Roads.offset(Roads.trim(e.pts,e.a,e.b,6),-e.half-3.6);for(let i=0;i<line.length;i+=10){const[x,z]=line[i];box(x,4,z,.35,8,.35,0x5b4033);box(x,7.6,z,1.8,.25,.25,0x5b4033);solid(x,z,.5,.5);
+for(const e of Roads.edges.filter(e=>e.b!='B'&&!e.dirt)){const line=Roads.offset(Roads.trim(e.pts,e.a,e.b,6),-e.half-3.6);for(let i=0;i<line.length;i+=10){const[x,z]=line[i];box(x,4,z,.35,8,.35,0x5b4033);box(x,7.6,z,1.8,.25,.25,0x5b4033);solid(x,z,.5,.5);
  const q=line[i+10];if(q){const dx=q[0]-x,dz=q[1]-z;box(x+dx/2,7.7,z+dz/2,.08,.08,Math.hypot(dx,dz),0x22202a,Math.atan2(dx,dz))}}}
 city();streetProps();marina();flush();
 // static world split into square chunks, so the camera only draws nearby pieces
@@ -170,7 +170,7 @@ function respawn(text,fee){cash=Math.max(0,cash-fee);heat=0;hp=100;busted=0;if(c
 function update(dt,time){
  const fwd=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  if(keys['+']||keys['='])zoom=Math.max(.5,zoom-dt);if(keys['-'])zoom=Math.min(2.2,zoom+dt);cd-=dt;fireCd-=dt;
- if(car){car.v+=fwd*(fwd*car.v<0?45:20)*dt;car.v*=Math.pow(fwd?.8:.35,dt);car.v=Math.max(-10,Math.min(car.m.vmax?car.m.vmax+(car.m.bar?4:0):32,car.v));car.h-=side*dt*2.2*Math.max(-1,Math.min(1,car.v/10));
+ if(car){const dirt=Roads.isDirt(car.x,car.z);car.v+=fwd*(fwd*car.v<0?45:20)*(dirt?.5:1)*dt;car.v*=Math.pow(fwd?(dirt?.7:.8):(dirt?.25:.35),dt);car.v=Math.max(dirt?-6:-10,Math.min(dirt?16:(car.m.vmax?car.m.vmax+(car.m.bar?4:0):32),car.v));car.h-=side*dt*(dirt?1.4:2.2)*Math.max(-1,Math.min(1,car.v/10));
   if(move(car,Math.sin(car.h)*car.v*dt,Math.cos(car.h)*car.v*dt,1.6)){if(Math.abs(car.v)>15)hp-=4;car.v*=-.25}
   for(const k of breakables)if(k.alive&&dist(k,car)<2.2&&Math.abs(car.v)>8){hitBreak(k,2);car.v*=.6}
   for(const o of cars.concat(cops))if(o!=car&&dist(o,car)<3.6){if(Math.abs(car.v)>8&&cd<0){cd=1.5;crime(cops.includes(o)?1:.5,'Crash!');hp-=3}const d=dist(o,car)||1;move(car,(car.x-o.x)/d*.4,(car.z-o.z)/d*.4,1.6);car.v*=.7}
@@ -216,7 +216,7 @@ function update(dt,time){
 let shown;
 function pixels(g,rows,x,c){g.fillStyle=c;rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(v=='#')g.fillRect(x+i,j+1,1,1)}))}
 const STAR=['.....#.....','....###....','....###....','###########','.#########.','..#######..','..#######..','.####.####.','.##.....##.'];
-function drawStars(n){const g=$('stars').getContext('2d');g.clearRect(0,0,70,13);for(let i=0;i<5;i++){const x=i*14+1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]]){g.save();g.translate(a,b);pixels(g,STAR,x,'#1b1230');g.restore()}pixels(g,STAR,x,i<n?'#ffd23f':'#8d8499')}}
+function drawStars(n){const g=$('stars').getContext('2d');g.clearRect(0,0,70,13);for(let i=0;i<5;i++){const x=i*14+1;for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]]){g.save();g.translate(a,b);pixels(g,STAR,x,'#1b1230');g.restore()}pixels(g,STAR,x,i<n?'#ffd23f':'#86d45f':'#8d8499')}}
 // weapon icons on the HUD (24x15 pixels each): # dark, o skin, g/G gunmetal, w/W wood, k dark wood, r red
 const WICONS=[
 ['........................','........##.##.##........','.......#oo#oo#oo#.......','.......#ooooooo#........','.......#ooooooo#........','....##.#ooooooo#.##.....','...#oo##ooooooo##oo#....','...#oo##ooooooo##oo#....','...#ooooooooooooooo#....','...#ooo#########ooo#....','...#ooooooooooooooo#....','....#ooooooooooooo#.....','.....#############......','........................','........................'],
@@ -229,7 +229,8 @@ const mg=$('map').getContext('2d'),MSC=.45,MX=-380,MZ=-280,MAPC=document.createE
 // the map background (land, roads, blocks) is drawn once, then copied each frame
 {const g=MAPC.getContext('2d'),mx=x=>(x-MX)*MSC,mz=z=>(z-MZ)*MSC,r=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(mx(x)|0,mz(z)|0,Math.ceil(w*MSC),Math.ceil(d*MSC))};
  g.fillStyle='#1a9aa8';g.fillRect(0,0,MAPC.width,MAPC.height);for(const l of land)r(l[0],l[2],l[1]-l[0],l[3]-l[2],'#6fbf4a');
- for(const e of Roads.edges){g.strokeStyle='#4a4458';g.lineWidth=e.half*2*MSC;g.beginPath();e.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](mx(p[0]),mz(p[1])));g.stroke()}
+ for(const e of Roads.edges){g.strokeStyle=e.dirt?'#8b6b4a':'#4a4458';g.lineWidth=e.half*2*MSC;g.beginPath();e.pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](mx(p[0]),mz(p[1])));g.stroke()}
+ for(const e of Roads.edges){if(!e.name)continue;const pts=e.pts,mid=pts.length>>1,px2=mx(pts[mid][0]),pz2=mz(pts[mid][1]),a=Math.max(0,mid-1),b=Math.min(pts.length-1,mid+1);let ang=Math.atan2(pts[b][1]-pts[a][1],pts[b][0]-pts[a][0]);if(ang>Math.PI/2||ang<-Math.PI/2)ang+=Math.PI;g.save();g.translate(px2,pz2);g.rotate(ang);g.font='bold 9px monospace';g.textAlign='center';g.textBaseline='middle';g.lineWidth=2;g.strokeStyle='#000';g.strokeText(e.name,0,0);g.fillStyle='#fff';g.fillText(e.name,0,0);g.restore()}
  for(const b of blocks)r(b[0]+1,b[1]+1,b[2]-2,b[3]-2,b[4]=='park'?'#86d45f':'#c9b79c')}
 function minimap(){const S=MSC,px=x=>(x-me.x)*S+28,pz=z=>(z-me.z)*S+28,r=(x,z,w,d,c)=>{mg.fillStyle=c;mg.fillRect(px(x)|0,pz(z)|0,Math.ceil(w*S),Math.ceil(d*S))};
  mg.imageSmoothingEnabled=false;mg.drawImage(MAPC,Math.round(28-(me.x-MX)*S),Math.round(28-(me.z-MZ)*S));
