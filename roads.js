@@ -15,7 +15,9 @@ const edges=[{a:'W',b:'J',c:[[-128,-14],[-50,14]],...hw},{a:'J',b:'E',c:[[16,-10
 {a:'C1',b:'C2',c:[[-293.3,128],[-266.7,128]],...hw},{a:'C2',b:'C3',c:[[-213.3,128],[-186.7,128]],...hw},
 {a:'A1',b:'B1',c:[[-320,-37.3],[-320,-78.7]],...hw},{a:'A1',b:'C1',c:[[-320,45.3],[-320,86.7]],...hw},
 {a:'A2',b:'B2',c:[[-240,-37.3],[-240,-78.7]],...hw},{a:'A2',b:'C2',c:[[-240,45.3],[-240,86.7]],...hw},
-{a:'B3',b:'W',c:[[-160,-78.7],[-160,-37.3]],...hw},{a:'W',b:'C3',c:[[-160,45.3],[-160,86.7]],...hw}];
+{a:'B3',b:'W',c:[[-160,-78.7],[-160,-37.3]],...hw},{a:'W',b:'C3',c:[[-160,45.3],[-160,86.7]],...hw},
+// direct links from the town's east side to the north and south loops (bypass the west junction)
+{a:'B3',b:'K',c:[[-120,-110],[-80,-90]],...hw},{a:'C3',b:'L',c:[[-120,118],[-80,100]],...hw}];
 const bez=(a,b,c,d,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])});
 const dir=(p,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
 const offset=(p,o)=>p.map((q,i)=>{const t=dir(p,i);return[q[0]-t[1]*o,q[1]+t[0]*o]});
