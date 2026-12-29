@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Keys Heat - 2D sprite preview</title>
+<style>body{margin:0;background:#1b1230;color:#f4ead2;font:12px monospace}canvas{image-rendering:pixelated;display:block;margin:6px 0} .lab{padding:4px 6px;color:#ffd23f}</style></head><body>
+<div class="lab">2D character sprites from parts: columns = directions S SW W NW N NE E SE, rows = walk frames (hero, bat)</div>
+<canvas id="big"></canvas>
+<div class="lab">All looks (front + side, 2 frames each)</div>
+<canvas id="all"></canvas>
+<script src="chars2d.js"></script>
+<script>
+const S=CharSprites,show=(id,sheet,cols,rows,scale)=>{const c=$(id),fw=sheet.fw,dirs=cols.length,fr=rows.length;c.width=dirs*fw*scale;c.height=fr*sheet.fh*scale;c.style.width=c.width+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ for(let i=0;i<dirs;i++)for(let j=0;j<fr;j++)g.drawImage(sheet.canvas,cols[i]*fw,rows[j]*sheet.fh,fw,sheet.fh,i*fw*scale,j*sheet.fh*scale,fw*scale,sheet.fh*scale)};
+const $=id=>document.getElementById(id),D=[0,1,2,3,4,5,6,7],F=[0,1,2,3];
+show('big',S.sheet(S.HERO,1),D,F,3);
+// one row per look: [front, side-left, back, side-right] x [idle, walk]
+{const lo=S.LOOKS.slice(1),sc=2,fw=S.FW,fh=S.FH,dirs=[0,2,4,6],fr=[0,1],cols=dirs.length*fr.length,c=$('all');c.width=cols*fw*sc;c.height=lo.length*fh*sc;c.style.width=c.width+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ lo.forEach((L,i)=>{const sh=S.sheet(L,0);dirs.forEach((d,a)=>fr.forEach((f,b)=>g.drawImage(sh.canvas,d*fw,f*fh,fw,fh,(a*fr.length+b)*fw*sc,i*fh*sc,fw*sc,fh*sc)))})}
+</script></body></html>
