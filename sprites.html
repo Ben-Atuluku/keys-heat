@@ -1,17 +1,38 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Keys Heat - 2D sprite preview</title>
-<style>body{margin:0;background:#1b1230;color:#f4ead2;font:12px monospace}canvas{image-rendering:pixelated;display:block;margin:6px 0} .lab{padding:4px 6px;color:#ffd23f}</style></head><body>
-<div class="lab">2D character sprites from parts: columns = directions S SW W NW N NE E SE, rows = walk frames (hero, bat)</div>
+<style>body{margin:0;padding:8px;background:#e9e1d3;color:#2a2530;font:12px monospace}canvas{image-rendering:pixelated;display:block;margin:4px 0 10px} .lab{padding:6px 0 0;color:#7a2c6a;font-weight:bold}</style></head><body>
+<div class="lab">1. Colored texture templates in key colors (man, woman, buff): directions front, side, back, side</div>
+<canvas id="tpl"></canvas>
+<div class="lab">2. Overlay sprites only (hair, long hair, hats, glasses, beard): directions front, side, back</div>
+<canvas id="ov"></canvas>
+<div class="lab">3. Hero (man template + overlay layer + bat): columns = directions S SW W NW N NE E SE, rows = walk frames</div>
 <canvas id="big"></canvas>
-<div class="lab">All looks (front + side, 2 frames each)</div>
+<div class="lab">4. All looks: each row = [front, side-left, back, side-right] x [idle, walk]</div>
 <canvas id="all"></canvas>
+<div class="lab">5. Generated NPC variants from the color pools: each pair = [front idle, side walk]</div>
+<canvas id="npc"></canvas>
 <script src="chars2d.js"></script>
 <script>
-const S=CharSprites,show=(id,sheet,cols,rows,scale)=>{const c=$(id),fw=sheet.fw,dirs=cols.length,fr=rows.length;c.width=dirs*fw*scale;c.height=fr*sheet.fh*scale;c.style.width=c.width+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- for(let i=0;i<dirs;i++)for(let j=0;j<fr;j++)g.drawImage(sheet.canvas,cols[i]*fw,rows[j]*sheet.fh,fw,sheet.fh,i*fw*scale,j*sheet.fh*scale,fw*scale,sheet.fh*scale)};
-const $=id=>document.getElementById(id),D=[0,1,2,3,4,5,6,7],F=[0,1,2,3];
-show('big',S.sheet(S.HERO,1),D,F,3);
-// one row per look: [front, side-left, back, side-right] x [idle, walk]
-{const lo=S.LOOKS.slice(1),sc=2,fw=S.FW,fh=S.FH,dirs=[0,2,4,6],fr=[0,1],cols=dirs.length*fr.length,c=$('all');c.width=cols*fw*sc;c.height=lo.length*fh*sc;c.style.width=c.width+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- lo.forEach((L,i)=>{const sh=S.sheet(L,0);dirs.forEach((d,a)=>fr.forEach((f,b)=>g.drawImage(sh.canvas,d*fw,f*fh,fw,fh,(a*fr.length+b)*fw*sc,i*fh*sc,fw*sc,fh*sc)))})}
+const S=CharSprites,$=id=>document.getElementById(id),FW=S.FW,FH=S.FH;
+const cv=(id,w,h)=>{const c=$(id);c.width=w;c.height=h;c.style.width=w+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g};
+const blit=(g,sh,d,f,x,y,sc)=>g.drawImage(sh.canvas,d*FW,f*FH,FW,FH,x,y,FW*sc,FH*sc);
+// 1: key templates
+{const ts=['man','woman','buff'],dirs=[0,2,4,6],fr=[0,1],sc=4,g=cv('tpl',ts.length*dirs.length*FW*sc,fr.length*FH*sc);
+ ts.forEach((t,ti)=>{const sh=S.templateSheet(t);dirs.forEach((d,di)=>fr.forEach((f,fi)=>blit(g,sh,d,f,(ti*dirs.length+di)*FW*sc,fi*FH*sc,sc)))})}
+// 2: overlay sprites only
+{const ovs=[{hair:'#2a1d18'},{hair:'#a0522d',hairStyle:'long'},{hair:'#e8e8e8',hairStyle:'long'},
+ {hair:'#2a1d18',hat:'#2fb5a8',hatStyle:1},{hair:'#2a1d18',hat:'#e6d3a3',hatStyle:2,glasses:1},{hair:'#3a2418',beard:1},
+ {hair:'#3a2418',hat:'#d9473f',hatStyle:1,glasses:1},{hair:'#2a1d18',hat:'#2f8f4e',hatStyle:1,tie:'#f4f1ea'}],dirs=[0,2,4],per=3,sc=4;
+ const rows=Math.ceil(ovs.length/per),g=cv('ov',per*dirs.length*FW*sc,rows*FH*sc);
+ ovs.forEach((o,oi)=>{const sh=S.overlaySheet(o),ox=(oi%per)*dirs.length*FW*sc,oy=Math.floor(oi/per)*FH*sc;dirs.forEach((d,di)=>blit(g,sh,d,0,ox+di*FW*sc,oy,sc))})}
+// 3: hero, 8 directions x 4 frames
+{const sh=S.sheet(S.HERO,1),sc=3,g=cv('big',8*FW*sc,4*FH*sc);
+ for(let d=0;d<8;d++)for(let f=0;f<4;f++)blit(g,sh,d,f,d*FW*sc,f*FH*sc,sc)}
+// 4: all looks
+{const lo=S.LOOKS,dirs=[0,2,4,6],fr=[0,1],sc=2,g=cv('all',dirs.length*fr.length*FW*sc,lo.length*FH*sc);
+ lo.forEach((L,i)=>{const sh=S.sheet(L,0);dirs.forEach((d,a)=>fr.forEach((f,b)=>blit(g,sh,d,f,(a*fr.length+b)*FW*sc,i*FH*sc,sc)))})}
+// 5: generated NPC variants
+{const N=24,per=8,rows=Math.ceil(N/per),sc=2,g=cv('npc',per*2*FW*sc,rows*FH*sc);
+ for(let i=0;i<N;i++){const L=S.randomLook(i),sh=S.sheet(L,0),x=(i%per)*2*FW*sc,y=Math.floor(i/per)*FH*sc;
+  blit(g,sh,0,0,x,y,sc);blit(g,sh,2,1,x+FW*sc,y,sc)}}
 </script></body></html>
