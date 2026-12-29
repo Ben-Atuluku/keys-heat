@@ -126,15 +126,15 @@ function landmarks(){
  box(28,4.5,29.6,.5,9,.5,PAL.dark);sign("DOT'S",28,8.2,30,7,'#2a9d94');sign('DINER',28,6.7,30,7,'#c9403f');box(28,9.6,29.6,1.2,1.2,.3,PAL.yellow);solid(28,29.6,.6,.6);
  bays(16,35,20,8);picnic(2,27);picnic(2,33);dumpster(26,18);fence(1,41,10);
  // marina shed
- box(-50,3,118,18,6,11,0x86c9c4);gable(-50,6,118,19.4,3,12,PAL.red);box(-50,2.2,123.6,6,4.4,.2,PAL.dark);for(const s of[-1,1])pane(-50+s*6,3,123.55,2.4,1.6);sign('KEY MARINA',-50,5.2,123.8,13,'#1d5c73');solid(-50,118,18,11);bays(-31,119,14,12);
+ box(-50,3,244,18,6,11,0x86c9c4);gable(-50,6,244,19.4,3,12,PAL.red);box(-50,2.2,249.6,6,4.4,.2,PAL.dark);for(const s of[-1,1])pane(-50+s*6,3,249.55,2.4,1.6);sign('KEY MARINA',-50,5.2,249.8,13,'#1d5c73');solid(-50,244,18,11);bays(-31,245,14,12);
 }
 let foam;
-function coast(){const outline=(pad,amp)=>{const p=[],hw=180+pad,hd=130+pad,w=t=>amp*(1+Math.sin(t*.09)*.7+Math.sin(t*.23)*.3);
+function coast(){const outline=(pad,amp)=>{const p=[],hw=360+pad,hd=260+pad,w=t=>amp*(1+Math.sin(t*.09)*.7+Math.sin(t*.23)*.3);
   for(let x=-hw;x<hw;x+=8)p.push([x,-hd-w(x)]);for(let z=-hd;z<hd;z+=8)p.push([hw+(Math.abs(z)<14?0:w(z)),z]);for(let x=hw;x>-hw;x-=8)p.push([x,hd+w(x+40)]);for(let z=hd;z>-hd;z-=8)p.push([-hw-w(z+70),z]);return p};
  for(const[pad,amp,top,depth,c]of[[2,3,-.02,4,PAL.sand],[-1,1.2,.1,.3,PAL.grass]]){const line=outline(pad,amp);if(pad>0){const v=[];line.forEach((p,i)=>{const q=line[(i+1)%line.length],o=r=>[r[0]*1.016,r[1]*1.022];for(const r of[p,q,o(p),q,o(q),o(p)])v.push(r[0],-1.3,r[1])});const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(v,3));foam=new T.Mesh(f,new T.MeshBasicMaterial({color:0xe8fbff,side:T.DoubleSide,transparent:true,opacity:.75}));scene.add(foam)}const g=extrude(line,depth);g.rotateX(Math.PI/2);add(g,0,top,0,1,1,1,c)}}
 function boat(c){return ASSETS.boat?ASSETS.boat.clone():new T.Mesh(boatGeo[c]||(boatGeo[c]=geoOf(()=>{
  const hull=(s,h,y,col)=>{const g=extrude([[-1.5,-3.5],[1.5,-3.5],[1.6,1],[0,4],[-1.6,1]].map(p=>[p[0]*s,p[1]*s]),h);g.rotateX(Math.PI/2);add(g,0,y,0,1,1,1,col)};
  hull(.95,.7,.3,c);hull(1.05,.5,.8,PAL.white);box(0,1.3,-.8,1.9,1,2.2,PAL.white);box(0,1.6,.4,1.7,.55,.2,PAL.glass);box(0,1.9,-1,2.2,.15,2.4,c);box(0,1,-3.8,.6,1,.5,PAL.dark)})),vmat())}
 const boatGeo={};
-function marina(){const z0=129;for(const x of[-70,-50,-30]){for(let z=z0;z<z0+32;z+=1.6)box(x,.05,z,4,.25,1.4,PAL.plank);for(let z=z0+3;z<z0+33;z+=7)for(const s of[-2,2])box(x+s,-.5,z,.45,2.4,.45,PAL.wood);land.push([x-2,x+2,z0-1,z0+33]);
+function marina(){const z0=255;for(const x of[-70,-50,-30]){for(let z=z0;z<z0+32;z+=1.6)box(x,.05,z,4,.25,1.4,PAL.plank);for(let z=z0+3;z<z0+33;z+=7)for(const s of[-2,2])box(x+s,-.5,z,.45,2.4,.45,PAL.wood);land.push([x-2,x+2,z0-1,z0+33]);
  for(const s of[-1,1]){const b=boat(pick([0x2f7fd1,PAL.red,PAL.teal]));b.position.set(x+s*5,-1,R(z0+16,z0+27));scene.add(b);boats.push(b)}}}

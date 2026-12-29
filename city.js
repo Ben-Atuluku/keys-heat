@@ -2,8 +2,8 @@
 const blocks=[];
 const hit=(x,z,w,d,r)=>x-w/2<r[1]&&x+w/2>r[0]&&z-d/2<r[3]&&z+d/2>r[2];
 // keep lots, spawn points and parked cars open
-const KEEP=[[14,-17,20,10],[16,35,22,10],[-31,119,16,14],[2,30,6,12],[2,-14,8,8],[4,14,6,9]].map(([x,z,w,d])=>[x-w/2,x+w/2,z-d/2,z+d/2]);
-function clear(x,z,w,d){if(Math.abs(x)+w/2>178||Math.abs(z)+d/2>128)return false;
+const KEEP=[[14,-17,20,10],[16,35,22,10],[-31,245,16,14],[2,30,6,12],[2,-14,8,8],[4,14,6,9]].map(([x,z,w,d])=>[x-w/2,x+w/2,z-d/2,z+d/2]);
+function clear(x,z,w,d){if(Math.abs(x)+w/2>358||Math.abs(z)+d/2>258)return false;
  if(solids.some(s=>hit(x,z,w+1.5,d+1.5,s))||KEEP.some(s=>hit(x,z,w,d,s)))return false;
  const nx=Math.ceil(w/3),nz=Math.ceil(d/3);for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++)if(Roads.near(x-w/2+w*i/nx,z-d/2+d*j/nz,3))return false;return true}
 const pad=(x,z,w,d,c)=>box(x,.13,z,w,.1,d,c);
@@ -32,13 +32,13 @@ const KINDS={
  park:[24,20,(x,z)=>{pad(x,z,24,20,0x86d45f);box(x,.2,z,24,.04,2.4,PAL.sand);box(x,.21,z,2.4,.04,20,PAL.sand);box(x,.6,z,6,.9,6,PAL.white);box(x,1.1,z,5,.15,5,0x35c5d0);box(x,1.8,z,.8,1.6,.8,PAL.white);ball(x,2.9,z,.7,0x9ff0f0);solid(x,z,6,6);
   for(const s of[-1,1]){bench(x+s*6,z-2.2);bench(x+s*6,z+2.2,Math.PI);lamp(x+s*3.8,z+4.5);for(const t of[-1,1]){tree(x+s*9,z+t*7);tree(x+s*4,z+t*8);flowers(x+s*7,z+t*4.5)}}}]};
 function lot(k,x,z){const[w,d,f]=KINDS[k];if(!clear(x,z,w,d))return false;f(x,z);blocks.push([x-w/2,z-d/2,w,d,k]);return true}
-function fill(k,n){for(let t=0;t<1600&&n;t++)if(lot(k,R(-166,166),R(-116,116)))n--}
-function city(){fill('park',6);fill('bank',4);fill('eatery',12);
+function fill(k,n){for(let t=0;t<6000&&n;t++)if(lot(k,R(-346,346),R(-246,246)))n--}
+function city(){fill('park',10);fill('bank',6);fill('eatery',20);
  const mix=['house','store','house','office','house','lot','house','store','sitout','house'];let i=0;
- for(let z=-122;z<=122;z+=3)for(let x=-172;x<=172;x+=3)if(lot(mix[i%mix.length],x,z))i++;
- for(let z=-127;z<=127;z+=5)for(let x=-175;x<=175;x+=5){const a=x+R(-1.5,1.5),b=z+R(-1.5,1.5);if(!clear(a,b,1,1))continue;const k=Math.random();k<.55?tree(a,b):k<.7?palm(a,b):bush(a,b);if(k>.8)bush(a+1.6,b+.8)}
+ for(let z=-254;z<=254;z+=4)for(let x=-356;x<=356;x+=4)if(lot(mix[i%mix.length],x,z))i++;
+ for(let z=-257;z<=257;z+=5)for(let x=-355;x<=355;x+=5){const a=x+R(-1.5,1.5),b=z+R(-1.5,1.5);if(!clear(a,b,1,1))continue;const k=Math.random();k<.55?tree(a,b):k<.7?palm(a,b):bush(a,b);if(k>.8)bush(a+1.6,b+.8)}
  for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2));for(let i=3;i<l.length;i+=7){const[x,z]=l[i];if(Roads.near(x,z,1)||!free(x,z,.5))continue;[lamp,bench,hydrant,flowers][(i/7|0)%4](x,z)}}}
 // breakable props along the sidewalks and in open lots
 function streetProps(){
  for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2.6));for(let i=6;i<l.length;i+=9){const x=l[i][0]+R(-.6,.6),z=l[i][1]+R(-.6,.6);if(Roads.near(x,z,1)||!free(x,z,1.4))continue;const k=Math.random();k<.3?crate(x,z):k<.55?bin(x,z):k<.8?mailbox(x,z):barrel(x,z)}}
- for(let i=0,n=0;i<700&&n<64;i++){const x=R(-168,168),z=R(-120,120);if(Roads.near(x,z,2)||!free(x,z,2))continue;if(Math.random()<.5){crate(x,z);if(free(x+1.7,z+.3,1.2))crate(x+1.7,z+.3)}else barrel(x,z);n++}}
+ for(let i=0,n=0;i<1600&&n<120;i++){const x=R(-346,346),z=R(-246,246);if(Roads.near(x,z,2)||!free(x,z,2))continue;if(Math.random()<.5){crate(x,z);if(free(x+1.7,z+.3,1.2))crate(x+1.7,z+.3)}else barrel(x,z);n++}}
