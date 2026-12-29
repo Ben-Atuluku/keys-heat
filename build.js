@@ -35,7 +35,7 @@ async function main() {
   // fonts: drop the remote stylesheet, keep the monospace fallback
   html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>\n?/, '');
   inline('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', fs.readFileSync(threeFile, 'utf8').replace(/<\/script/gi, '<\\/script'), 'three.js r128');
-  for (const f of ['roads.js', 'models.js', 'chars.js', 'city.js', 'missions.js']) inline(`<script src="${f}"></script>`, read(f), f);
+  for (const f of ['roads.js', 'models.js', 'chars2d.js', 'city.js', 'missions.js']) inline(`<script src="${f}"></script>`, read(f), f);
 
   if (/<script src=|<link[^>]*fonts\.googleapis/.test(html)) throw new Error('external reference left in output');
   const out = path.join(dir, 'keys-heat-mini.html');
