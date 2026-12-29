@@ -32,11 +32,18 @@ const KINDS={
  park:[24,20,(x,z)=>{pad(x,z,24,20,0x86d45f);box(x,.2,z,24,.04,2.4,PAL.sand);box(x,.21,z,2.4,.04,20,PAL.sand);box(x,.6,z,6,.9,6,PAL.white);box(x,1.1,z,5,.15,5,0x35c5d0);box(x,1.8,z,.8,1.6,.8,PAL.white);ball(x,2.9,z,.7,0x9ff0f0);solid(x,z,6,6);
   for(const s of[-1,1]){bench(x+s*6,z-2.2);bench(x+s*6,z+2.2,Math.PI);lamp(x+s*3.8,z+4.5);for(const t of[-1,1]){tree(x+s*9,z+t*7);tree(x+s*4,z+t*8);flowers(x+s*7,z+t*4.5)}}}]};
 function lot(k,x,z){const[w,d,f]=KINDS[k];if(!clear(x,z,w,d))return false;f(x,z);blocks.push([x-w/2,z-d/2,w,d,k]);return true}
-function fill(k,n){for(let t=0;t<6000&&n;t++)if(lot(k,R(-346,346),R(-246,246)))n--}
-function city(){fill('park',10);fill('bank',6);fill('eatery',20);
- const mix=['house','store','house','office','house','lot','house','store','sitout','house'];let i=0;
- for(let z=-254;z<=254;z+=4)for(let x=-356;x<=356;x+=4)if(lot(mix[i%mix.length],x,z))i++;
- for(let z=-257;z<=257;z+=5)for(let x=-355;x<=355;x+=5){const a=x+R(-1.5,1.5),b=z+R(-1.5,1.5);if(!clear(a,b,1,1))continue;const k=Math.random();k<.55?tree(a,b):k<.7?palm(a,b):bush(a,b);if(k>.8)bush(a+1.6,b+.8)}
+function fill(k,n,zones){for(let t=0;t<6000&&n;t++){const x=R(-346,346),z=R(-246,246);if(zones&&!zones.includes(zone(x,z)))continue;if(lot(k,x,z))n--}}
+function zone(x,z){if(x>=-360&&x<=-120&&z>=-140&&z<=140)return 'downtown';if(z>=180)return 'beach';if(x>=-75&&x<=-15&&z>=225)return 'dock';return 'residential'}
+const MIXES={downtown:['office','store','bank','eatery','lot','store','office','bank','eatery','store'],beach:['house','sitout','lot','house','sitout','house'],dock:['lot','lot','house','lot'],residential:['house','house','sitout','lot','house','house']};
+function city(){fill('park',10);fill('bank',6,['downtown']);fill('eatery',20,['downtown','beach']);
+ const counters={};
+ for(let z=-254;z<=254;z+=4)for(let x=-356;x<=356;x+=4){const zn=zone(x,z),m=MIXES[zn];const ci=counters[zn]||0;if(lot(m[ci%m.length],x,z))counters[zn]=ci+1}
+ for(let z=-257;z<=257;z+=5)for(let x=-355;x<=355;x+=5){const a=x+R(-1.5,1.5),b=z+R(-1.5,1.5);if(!clear(a,b,1,1))continue;const k=Math.random(),zn=zone(a,b);
+  let treeChance=.55,palmChance=.7,extra=.8;
+  if(zn==='downtown'){treeChance=.3;palmChance=.42;extra=.92}
+  else if(zn==='beach'){treeChance=.2;palmChance=.55;extra=.85}
+  else if(zn==='dock'){treeChance=.15;palmChance=.3;extra=.95}
+  k<treeChance?tree(a,b):k<palmChance?palm(a,b):bush(a,b);if(k>extra)bush(a+1.6,b+.8)}
  for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1]){const l=Roads.offset(Roads.trim(e.pts,e.a,e.b,5),s*(e.half+2));for(let i=3;i<l.length;i+=7){const[x,z]=l[i];if(Roads.near(x,z,1)||!free(x,z,.5))continue;[lamp,bench,hydrant,flowers][(i/7|0)%4](x,z)}}}
 // breakable props along the sidewalks and in open lots
 function streetProps(){
