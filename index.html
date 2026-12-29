@@ -32,7 +32,7 @@ button{font:8px 'Press Start 2P',monospace;height:44px;background:#1b1230b0;colo
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="roads.js"></script>
 <script src="models.js"></script>
-<script src="chars.js"></script>
+<script src="chars2d.js"></script>
 <script src="city.js"></script>
 <script src="missions.js"></script>
 <script>
@@ -114,8 +114,22 @@ for(let i=0;i<26;i++){const lane=Roads.lanes[(i*5)%Roads.lanes.length],k=Math.ra
 for(const x of[11,17])cars.push(ent(makeCar('police'),x,-17,{}));
 cars.push(ent(makeCar('police'),5,-14,{h:1.57}),ent(makeCar('sport',0x2f7fd1),4,14,{h:1.57}));
 const walks=[];for(const e of Roads.edges.filter(e=>e.b!='B'))for(const s of[-1,1])walks.push(Roads.offset(Roads.trim(e.pts,e.a,e.b,3),s*(e.half+1.3)));
-for(let i=0;i<32;i++){const path=walks[i%walks.length],k=Math.random()*path.length|0;peds.push(ent(makePed(pick(cols)),path[k][0],path[k][1],{path,i:k,way:1}))}
-const me=ent(makePed(0xffffff),2,-14,{});
+// 2D pixel characters: each one is a camera-facing sprite cut from its recolored sheet (chars2d.js)
+function makePed(look){
+ const tex=new T.CanvasTexture(CharSprites.sheet(look,0).canvas);tex.magFilter=tex.minFilter=T.NearestFilter;tex.generateMipmaps=false;
+ tex.repeat.set(1/CharSprites.DIRS,1/CharSprites.FRAMES);
+ const m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,alphaTest:.5}));
+ m.center.set(.5,.1);m.scale.set(1.3,1.95,1);m.spr=1;m.look=look;m.wpn=0;m.dir=-1;m.frame=-1;m.rot=0;scene.add(m);return m}
+function setPedWeapon(m,wpn){if(!m||!m.spr||m.wpn===wpn)return;m.wpn=wpn;m.material.map.image=CharSprites.sheet(m.look,wpn).canvas;m.material.map.needsUpdate=true}
+// pick the sprite cell for each character: facing direction from the camera yaw, walk frame, lying down when knocked out
+function syncSprites(list,yaw){for(const o of list){const m=o.m;if(!m.spr)continue;
+ const dir=CharSprites.dirOf(o.h,yaw),down=o.down>0,moved=Math.hypot(o.x-(o.lx??o.x),o.z-(o.lz??o.z))>.01;o.lx=o.x;o.lz=o.z;
+ const frame=moved&&!down?(o.walk||0)&3:0,rot=down?Math.PI/2:0;
+ if(dir!==m.dir||frame!==m.frame){m.dir=dir;m.frame=frame;m.material.map.offset.set(dir/CharSprites.DIRS,1-(frame+1)/CharSprites.FRAMES)}
+ if(rot!==m.rot){m.rot=rot;m.material.rotation=rot}
+ m.position.y=down?.35:.2}}
+for(let i=0;i<32;i++){const path=walks[i%walks.length],k=Math.random()*path.length|0;peds.push(ent(makePed(CharSprites.randomLook(i)),path[k][0],path[k][1],{path,i:k,way:1}))}
+const me=ent(makePed(CharSprites.HERO),2,-14,{});
 let car=null,cash=300,hp=100,heat=0,calm=0,busted=0,cd=0,yaw=.785,spd=0,zoom=1,low=false,siren=false,msgT=8;
 const say=s=>{$('msg').textContent=s;msgT=3};
 const crime=(n,s)=>{heat=Math.min(5,heat+n);calm=0;say(s)};
@@ -230,7 +244,7 @@ function frame(ms){requestAnimationFrame(frame);const time=ms/1000,dt=Math.min(.
  const right=V(cy,0,-sy),up=V(-sy*sp,cp,-cy*sp),back=V(sy*cp,sp,cy*cp);
  const at=V(0,0,0).addScaledVector(right,Math.round(look.dot(right)/px)*px).addScaledVector(up,Math.round(look.dot(up)/px)*px).addScaledVector(back,look.dot(back));
  eye.copy(at).addScaledVector(back,d);cam.position.copy(eye);cam.lookAt(at);cam.fov=fov;cam.updateProjectionMatrix();
- animateChars([me,...peds],cam,yaw,day,dt);U.t.value=time;sky.position.copy(eye);sun.target.position.copy(at);sun.position.copy(at).add(lightOff);
+ syncSprites([me,...peds],yaw);U.t.value=time;sky.position.copy(eye);sun.target.position.copy(at);sun.position.copy(at).add(lightOff);
  if(foam)foam.scale.setScalar(1+Math.sin(time*1.6)*.0025),foam.scale.y=1;
  ren.shadowMap.needsUpdate=true;ren.setRenderTarget(rt);ren.render(scene,cam);
  ren.setRenderTarget(null);ren.render(pScene,pCam)}
