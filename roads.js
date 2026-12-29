@@ -1,12 +1,21 @@
 // Road graph: nodes [x,z,junction radius], curved edges, lanes, turn paths
 const Roads=(()=>{
-const nodes={W:[-162,4,9],J:[-12,2,12],E:[178,0,.1],B:[312,0,7],K:[-40,-78,10],T:[96,-64,10],L:[-40,92,10],U:[96,80,10]};
+const nodes={W:[-160,4,9],J:[-12,2,12],E:[320,0,.1],B:[486,0,7],K:[-40,-78,10],T:[96,-64,10],L:[-40,92,10],U:[96,80,10],
+ // town grid: streets at x = -320, -240, -160 and z = -120, 4, 128
+A1:[-320,4,10],A2:[-240,4,10],B1:[-320,-120,10],B2:[-240,-120,10],B3:[-160,-120,10],C1:[-320,128,10],C2:[-240,128,10],C3:[-160,128,10]};
 const hw={lanes:[2.7,6.1],half:7.8};
-const edges=[{a:'W',b:'J',c:[[-128,-14],[-50,14]],...hw},{a:'J',b:'E',c:[[16,-10],[100,0]],...hw},{a:'E',b:'B',c:[[215,0],[270,0]],...hw},
+const edges=[{a:'W',b:'J',c:[[-128,-14],[-50,14]],...hw},{a:'J',b:'E',c:[[16,-10],[100,0]],...hw},{a:'E',b:'B',c:[[380,0],[440,0]],...hw},
 // ring roads: north loop K-T, south loop L-U, and a slow one-lane side street K-W
-{a:'J',b:'K',c:[[-25,-28],[-46,-52]],...hw},{a:'K',b:'T',c:[[-8,-108],[56,-106]],...hw},{a:'T',b:'E',c:[[140,-58],[156,-25]],...hw},
-{a:'J',b:'L',c:[[-30,40],[-48,66]],...hw},{a:'L',b:'U',c:[[0,118],[56,112]],...hw},{a:'U',b:'E',c:[[142,68],[158,28]],...hw},
-{a:'K',b:'W',c:[[-96,-72],[-140,-36]],lanes:[2.1],half:4.2,stop:true}];
+{a:'J',b:'K',c:[[-25,-28],[-46,-52]],...hw},{a:'K',b:'T',c:[[-8,-108],[56,-106]],...hw},{a:'T',b:'E',c:[[140,-70],[230,-45]],...hw},
+{a:'J',b:'L',c:[[-30,40],[-48,66]],...hw},{a:'L',b:'U',c:[[0,118],[56,112]],...hw},{a:'U',b:'E',c:[[160,80],[250,45]],...hw},
+{a:'K',b:'W',c:[[-96,-72],[-140,-36]],lanes:[2.1],half:4.2,stop:true},
+// town grid: 3 streets east-west, 3 avenues north-south
+{a:'A1',b:'A2',c:[[-293.3,4],[-266.7,4]],...hw},{a:'A2',b:'W',c:[[-213.3,4],[-186.7,4]],...hw},
+{a:'B1',b:'B2',c:[[-293.3,-120],[-266.7,-120]],...hw},{a:'B2',b:'B3',c:[[-213.3,-120],[-186.7,-120]],...hw},
+{a:'C1',b:'C2',c:[[-293.3,128],[-266.7,128]],...hw},{a:'C2',b:'C3',c:[[-213.3,128],[-186.7,128]],...hw},
+{a:'A1',b:'B1',c:[[-320,-37.3],[-320,-78.7]],...hw},{a:'A1',b:'C1',c:[[-320,45.3],[-320,86.7]],...hw},
+{a:'A2',b:'B2',c:[[-240,-37.3],[-240,-78.7]],...hw},{a:'A2',b:'C2',c:[[-240,45.3],[-240,86.7]],...hw},
+{a:'B3',b:'W',c:[[-160,-78.7],[-160,-37.3]],...hw},{a:'W',b:'C3',c:[[-160,45.3],[-160,86.7]],...hw}];
 const bez=(a,b,c,d,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])});
 const dir=(p,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l,(b[1]-a[1])/l]};
 const offset=(p,o)=>p.map((q,i)=>{const t=dir(p,i);return[q[0]-t[1]*o,q[1]+t[0]*o]});
@@ -22,7 +31,11 @@ function hops(from,to){const q=[[from,0]],seen={};for(const[n,h]of q){if(n==to)r
 // police: take the next lane that leads to the target edge
 const toward=(l,e)=>{const o=options(l);return o.find(m=>m.edge==e)||o.sort((p,q)=>hops(p.to,e.a)-hops(q.to,e.a))[0]};
 function nearest(x,z){let best={d:1e9};for(const lane of lanes)lane.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-z);if(d<best.d)best={d,lane,i}});return best}
-const near=(x,z,m)=>edges.some(e=>e.pts.some(p=>Math.hypot(p[0]-x,p[1]-z)<e.half+m));
+// fast road proximity check: road sample points in a coarse grid of cells
+const CELL=8,grid=new Map(),gk=(i,j)=>i+'_'+j;
+for(const e of edges)for(const p of e.pts){const k=gk(Math.floor(p[0]/CELL),Math.floor(p[1]/CELL));let c=grid.get(k);if(!c)grid.set(k,c=[]);c.push([p[0],p[1],e.half])}
+function near(x,z,m){const R=m+8,i0=Math.floor((x-R)/CELL),i1=Math.floor((x+R)/CELL),j0=Math.floor((z-R)/CELL),j1=Math.floor((z+R)/CELL);
+ for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const c=grid.get(gk(i,j));if(c)for(const q of c)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+m)return true}return false}
 function step(o,s,choose){let guard=40;while(s>0&&guard--){if(o.k>=o.pts.length){if(o.turn){o.lane=o.turn;o.turn=null;o.pts=o.lane.pts}else{o.turn=choose(o.lane);o.pts=turn(o.lane,o.turn)}o.k=0}
  const t=o.pts[o.k],dx=t[0]-o.x,dz=t[1]-o.z,d=Math.hypot(dx,dz);if(d>.01)o.h=Math.atan2(dx,dz);if(d<=s){o.x=t[0];o.z=t[1];s-=d;o.k++}else{o.x+=dx/d*s;o.z+=dz/d*s;s=0}}}
 return{nodes,edges,lanes,options,turn,toward,nearest,near,step,dir,offset,trim}})();
